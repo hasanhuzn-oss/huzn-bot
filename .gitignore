@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+cfg/google-credentials.json
+
+# Logs
+logs/
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Data - exclude large/cache files
+data/downloads/
+data/wa-auth/
+
+# IDE
+.vscode/
+.idea/
+
+# Runtime
+nul

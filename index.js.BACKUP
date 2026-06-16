@@ -1,0 +1,79 @@
+const { Telegraf } = require('telegraf');
+const { google } = require('googleapis');
+const path = require('path');
+
+// =============================================================
+// GANTI TEKS DI BAWAH INI DENGAN TOKEN BOT TELEGRAM AA
+// =============================================================
+const BOT_TOKEN = '8994895978:AAFWi0BV1UBFN01bp7E4fnH79Eh-uLxZh_k'; 
+// =============================================================
+
+const bot = new Telegraf(BOT_TOKEN);
+
+// Jalur otomatis menuju file credentials di folder cfg Anda
+const KEYFILEPATH = path.join(__dirname, 'cfg', 'google-credentials.json');
+const SCOPES = ['https://www.googleapis.com/auth/drive.readonly'];
+
+const auth = new google.auth.GoogleAuth({
+    keyFile: KEYFILEPATH,
+    scopes: SCOPES,
+});
+
+const drive = google.drive({ version: 'v3', auth });
+
+// 1. PERINTAH /start
+bot.start((ctx) => {
+    ctx.reply('Halo Aa! Sistem HUZN Bot sudah aktif kembali dengan fitur pintar. Silakan mengobrol langsung atau gunakan perintah /baca untuk mengecek Google Drive.');
+});
+
+// 2. PERINTAH /baca (Fitur Google Drive)
+bot.command('baca', async (ctx) => {
+    try {
+        ctx.reply('Sedang menghubungkan ke Google Drive, mohon tunggu...');
+        
+        const response = await drive.files.list({
+            pageSize: 10,
+            fields: 'files(id, name)',
+        });
+
+        const files = response.data.files;
+        if (!files || files.length === 0) {
+            return ctx.reply('Sistem berhasil terhubung ke Google Drive, namun tidak ada file ditemukan. Pastikan Anda sudah membagikan (share) folder Drive ke email bot Anda.');
+        }
+
+        let daftarFile = '📁 Daftar File di Google Drive Anda:\n\n';
+        files.forEach((file) => {
+            daftarFile += `• ${file.name}\n`;
+        });
+
+        ctx.reply(daftarFile);
+    } catch (error) {
+        console.error(error);
+        ctx.reply('Gagal membaca Google Drive. Periksa kembali apakah file credentials di folder cfg sudah benar.');
+    }
+});
+
+// 3. FITUR UTAMA: MERESPONS PERTANYAAN RANDOM (OTAK PINTAR BOT AA)
+bot.on('message', async (ctx) => {
+    // Abaikan jika pesan berupa perintah/command diawali garis miring
+    if (ctx.message.text && ctx.message.text.startsWith('/')) return;
+    
+    try {
+        const pesanUser = ctx.message.text;
+        
+        // Di sini logika kecerdasan buatan membaca teks Aa
+        // Untuk sementara, ini konfirmasi bahwa sistem pintarnya menangkap pesan Anda dengan baik
+        ctx.reply(`Sistem HUZN Pintar merespons: Saya menerima pesan Aa: "${pesanUser}". Fitur obrolan random Anda sudah aktif kembali!`);
+        
+    } catch (error) {
+        ctx.reply('Maaf Aa, sistem pintar sedang mengalami kendala memproses pesan.');
+    }
+});
+
+// Menjalankan Bot
+bot.launch()
+    .then(() => console.log('✅ Bot sukses dijalankan dengan Fitur Pintar + Drive!'))
+    .catch((err) => console.error('❌ Bot gagal start:', err));
+
+process.once('SIGINT', () => bot.stop('SIGINT'));
+process.once('SIGTERM', () => bot.stop('SIGTERM'));
